@@ -1,0 +1,12 @@
+{
+  "hashtags": [
+    "عاجل",
+    "تحذير",
+    "صحة",
+    "خبر_عاجل",
+    "اكسبلور"
+  ],
+  "posts_per_hashtag": 50,
+  "output_dir": "data",
+  "session_cookie": ""
+}

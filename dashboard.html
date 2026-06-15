@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مرصد المحتوى العربي على TikTok</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #fe2c55;
+            --secondary: #25f4ee;
+            --bg: #f8f9fa;
+            --text: #161823;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: var(--primary);
+            margin: 0;
+        }
+        .subtitle {
+            color: #666;
+            margin-top: 10px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .card h3 {
+            margin-top: 0;
+            color: var(--text);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        .alert {
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>مرصد المحتوى العربي على TikTok</h1>
+            <p class="subtitle">نظام الإنذار المبكر لرصد وتحليل الهاشتاقات والمحتوى المشكوك فيه</p>
+        </header>
+
+        <div class="alert">
+            <strong>ملاحظة:</strong> لعرض البيانات الحقيقية، يجب أولاً تشغيل سكريبت السحب <code>python scraper.py</code> ثم سكريبت التحليل <code>python analyzer.py</code> لتوليد ملف <code>data/hashtag_analysis.csv</code>.
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>أكثر الهاشتاقات تكراراً</h3>
+                <canvas id="hashtagChart"></canvas>
+            </div>
+            
+            <div class="card">
+                <h3>جدول التحليل الإحصائي</h3>
+                <div id="tableContainer">
+                    <p style="text-align: center; color: #666;">جاري تحميل البيانات...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>كيفية الاستخدام</h3>
+            <ol>
+                <li>تأكد من تثبيت المتطلبات: <code>pip install -r requirements.txt</code></li>
+                <li>قم بتثبيت متصفحات Playwright: <code>playwright install</code></li>
+                <li>عدل ملف <code>config.json</code> لإضافة الهاشتاقات العربية التي تريد مراقبتها.</li>
+                <li>شغل أمر السحب: <code>python scraper.py</code></li>
+                <li>شغل أمر التحليل: <code>python analyzer.py</code></li>
+                <li>أعد تحميل هذه الصفحة لعرض النتائج المحدثة.</li>
+            </ol>
+            <a href="https://github.com" target="_blank" class="btn">عرض المستودع على GitHub</a>
+        </div>
+    </div>
+
+    <script>
+        // محاكاة بيانات أولية للعرض (سيتم استبدالها ببيانات حقيقية من CSV عند التشغيل الفعلي)
+        // في البيئة الحقيقية، يمكن استخدام مكتبة مثل PapaParse لقراءة ملف CSV مباشرة
+        
+        const sampleData = {
+            labels: ["عاجل", "اكسبلور", "تحذير", "صحة", "خبر_عاجل", "ترند", "السعودية", "مصر"],
+            data: [450, 380, 210, 180, 150, 120, 90, 75]
+        };
+
+        // رسم بياني
+        const ctx = document.getElementById('hashtagChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: sampleData.labels,
+                datasets: [{
+                    label: 'عدد مرات الظهور',
+                    data: sampleData.data,
+                    backgroundColor: 'rgba(254, 44, 85, 0.7)',
+                    borderColor: 'rgba(254, 44, 85, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // جدول بيانات (يمكن تطويره لقراءة CSV فعلياً)
+        const tableContainer = document.getElementById('tableContainer');
+        let tableHTML = '<table><thead><tr><th>الهاشتاغ</th><th>عدد المرات</th><th>النسبة المئوية</th></tr></thead><tbody>';
+        
+        sampleData.labels.forEach((label, index) => {
+            const total = sampleData.data.reduce((a, b) => a + b, 0);
+            const percentage = ((sampleData.data[index] / total) * 100).toFixed(1);
+            tableHTML += `<tr><td>#${label}</td><td>${sampleData.data[index]}</td><td>${percentage}%</td></tr>`;
+        });
+        
+        tableHTML += '</tbody></table>';
+        tableContainer.innerHTML = tableHTML;
+    </script>
+</body>
+</html>

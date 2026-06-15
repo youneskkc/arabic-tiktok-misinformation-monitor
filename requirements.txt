@@ -1,0 +1,6 @@
+TikTokApi>=6.0.0
+playwright>=1.40.0
+pandas>=2.0.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+yt-dlp>=2023.10.0
