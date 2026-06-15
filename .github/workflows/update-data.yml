@@ -1,0 +1,46 @@
+name: Update TikTok Data
+
+on:
+  schedule:
+    # Runs daily at 00:00 UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch: # Allows manual triggering
+
+jobs:
+  scrape-and-analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright browsers
+        run: |
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Run Scraper
+        run: python scraper.py
+        env:
+          # Optional: Add your session cookie as a GitHub Secret named TIKTOK_SESSION_COOKIE
+          # SESSION_COOKIE: ${{ secrets.TIKTOK_SESSION_COOKIE }}
+
+      - name: Run Analyzer
+        run: python analyzer.py
+
+      - name: Commit and push updated data
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add data/data.js data/hashtag_analysis.csv
+          git diff --staged --quiet || git commit -m "chore: update TikTok data [skip ci]"
+          git push

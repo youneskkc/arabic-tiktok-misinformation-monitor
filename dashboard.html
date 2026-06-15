@@ -102,8 +102,8 @@
             <p class="subtitle">نظام الإنذار المبكر لرصد وتحليل الهاشتاقات والمحتوى المشكوك فيه</p>
         </header>
 
-        <div class="alert">
-            <strong>ملاحظة:</strong> لعرض البيانات الحقيقية، يجب أولاً تشغيل سكريبت السحب <code>python scraper.py</code> ثم سكريبت التحليل <code>python analyzer.py</code> لتوليد ملف <code>data/hashtag_analysis.csv</code>.
+        <div class="alert" id="statusAlert">
+            <strong>حالة البيانات:</strong> جاري تحميل أحدث البيانات من الخادم...
         </div>
 
         <div class="grid">
@@ -134,51 +134,60 @@
         </div>
     </div>
 
+    <!-- تحميل ملف البيانات المولد تلقائياً -->
+    <script src="data/data.js?v=2"></script>
+    
     <script>
-        // محاكاة بيانات أولية للعرض (سيتم استبدالها ببيانات حقيقية من CSV عند التشغيل الفعلي)
-        // في البيئة الحقيقية، يمكن استخدام مكتبة مثل PapaParse لقراءة ملف CSV مباشرة
+        // التحقق من وجود البيانات
+        const statusAlert = document.getElementById('statusAlert');
         
-        const sampleData = {
-            labels: ["عاجل", "اكسبلور", "تحذير", "صحة", "خبر_عاجل", "ترند", "السعودية", "مصر"],
-            data: [450, 380, 210, 180, 150, 120, 90, 75]
-        };
+        if (typeof tiktokData !== 'undefined' && tiktokData.hashtags.length > 0) {
+            statusAlert.innerHTML = `<strong>تم التحديث:</strong> تم تحميل ${tiktokData.totalPosts} منشور حقيقي بنجاح. آخر تحديث للبيانات.`;
+            statusAlert.style.backgroundColor = '#d4edda';
+            statusAlert.style.borderColor = '#c3e6cb';
+            statusAlert.style.color = '#155724';
 
-        // رسم بياني
-        const ctx = document.getElementById('hashtagChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: sampleData.labels,
-                datasets: [{
-                    label: 'عدد مرات الظهور',
-                    data: sampleData.data,
-                    backgroundColor: 'rgba(254, 44, 85, 0.7)',
-                    borderColor: 'rgba(254, 44, 85, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true
+            const labels = tiktokData.hashtags.map(h => h.name);
+            const dataValues = tiktokData.hashtags.map(h => h.occurrences);
+
+            // رسم بياني
+            const ctx = document.getElementById('hashtagChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'عدد مرات الظهور',
+                        data: dataValues,
+                        backgroundColor: 'rgba(254, 44, 85, 0.7)',
+                        borderColor: 'rgba(254, 44, 85, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
                     }
                 }
-            }
-        });
+            });
 
-        // جدول بيانات (يمكن تطويره لقراءة CSV فعلياً)
-        const tableContainer = document.getElementById('tableContainer');
-        let tableHTML = '<table><thead><tr><th>الهاشتاغ</th><th>عدد المرات</th><th>النسبة المئوية</th></tr></thead><tbody>';
-        
-        sampleData.labels.forEach((label, index) => {
-            const total = sampleData.data.reduce((a, b) => a + b, 0);
-            const percentage = ((sampleData.data[index] / total) * 100).toFixed(1);
-            tableHTML += `<tr><td>#${label}</td><td>${sampleData.data[index]}</td><td>${percentage}%</td></tr>`;
-        });
-        
-        tableHTML += '</tbody></table>';
-        tableContainer.innerHTML = tableHTML;
+            // جدول بيانات
+            const tableContainer = document.getElementById('tableContainer');
+            let tableHTML = '<table><thead><tr><th>الهاشتاغ</th><th>عدد المرات</th><th>النسبة المئوية</th></tr></thead><tbody>';
+            
+            tiktokData.hashtags.forEach(h => {
+                const percentage = (h.frequency * 100).toFixed(1);
+                tableHTML += `<tr><td>#${h.name}</td><td>${h.occurrences}</td><td>${percentage}%</td></tr>`;
+            });
+            
+            tableHTML += '</tbody></table>';
+            tableContainer.innerHTML = tableHTML;
+        } else {
+            statusAlert.innerHTML = '<strong>تنبيه:</strong> لم يتم العثور على بيانات. يرجى تشغيل GitHub Action يدوياً من تبويب "Actions" في المستودع لجلب البيانات الحقيقية لأول مرة.';
+        }
     </script>
 </body>
 </html>

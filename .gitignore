@@ -26,9 +26,9 @@ env/
 ENV/
 
 # Data and Output
-data/
-*.json
-!config.json
+data/*.json
+!data/data.js
+!data/hashtag_analysis.csv
 
 # Environment variables
 .env

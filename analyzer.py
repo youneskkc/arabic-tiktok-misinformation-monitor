@@ -44,15 +44,35 @@ def analyze_hashtags():
     df = df.sort_values(by="Occurrences", ascending=False).reset_index()
     df["Frequency"] = df["Occurrences"] / total_posts
 
-    # حفظ النتائج
+    # حفظ النتائج كـ CSV
     output_file = os.path.join(OUTPUT_DIR, "hashtag_analysis.csv")
     df.to_csv(output_file, index=False, encoding="utf-8-sig")
+
+    # حفظ النتائج كـ JavaScript file لسهولة القراءة في GitHub Pages
+    js_output = []
+    js_output.append("// تم توليد هذا الملف تلقائياً بواسطة GitHub Actions")
+    js_output.append("const tiktokData = {")
+    js_output.append(f"  totalPosts: {total_posts},")
+    js_output.append("  hashtags: [")
+
+    for index, row in df.head(20).iterrows():
+        hashtag = row["Hashtag"].replace("'", "\\'")
+        js_output.append(
+            f"    {{ name: '{hashtag}', occurrences: {int(row['Occurrences'])}, frequency: {row['Frequency']:.4f} }},"
+        )
+
+    js_output.append("  ]")
+    js_output.append("};")
+
+    js_file = os.path.join(OUTPUT_DIR, "data.js")
+    with open(js_file, "w", encoding="utf-8") as f:
+        f.write("\n".join(js_output))
 
     print("\n=== تحليل الهاشتاقات المتشاركة ===")
     print(f"إجمالي المنشورات المحللة: {total_posts}")
     print("\nأكثر 15 هاشتاغ تكراراً:")
     print(df.head(15).to_string(index=False))
-    print(f"\nتم حفظ النتائج التفصيلية في: {output_file}")
+    print(f"\nتم حفظ النتائج في: {output_file} و {js_file}")
 
     return df
 
